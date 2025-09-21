@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Чат с AI</title>
+<style>
+body { background:#111; color:#eee; font-family:Arial; display:flex; flex-direction:column; align-items:center; margin:0; padding:0; height:100vh;}
+header { background:linear-gradient(90deg,#4b0082,#222); padding:20px; width:100%; text-align:center;}
+header h1 { margin:0; color:#fff; }
+main { flex:1; display:flex; flex-direction:column; justify-content:flex-end; width:100%; max-width:600px; padding:10px; }
+#chat { flex:1; overflow-y:auto; background:#222; padding:10px; border-radius:8px; margin-bottom:10px; }
+#chat div { margin-bottom:10px; }
+#chat div.user { text-align:right; color:#ffdd00; }
+#chat div.ai { text-align:left; color:#00ff99; }
+form { display:flex; width:100%; }
+form input { flex:1; padding:10px; border-radius:8px; border:none; margin-right:5px; background:#333; color:#eee; }
+form button { padding:10px 20px; border-radius:8px; border:none; background:#4b0082; color:#fff; cursor:pointer; font-weight:bold; }
+form button:hover { background:#330066; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Чат с AI</h1>
+</header>
+<main>
+  <div id="chat"></div>
+  <form id="chatForm">
+    <input type="text" placeholder="Введите сообщение" required>
+    <button type="submit">Отправить</button>
+  </form>
+</main>
+
+<script>
+const form = document.getElementById('chatForm');
+const input = form.querySelector('input');
+const chatDiv = document.getElementById('chat');
+
+async function sendMessage(message){
+  // Показываем сообщение пользователя
+  const userDiv = document.createElement('div');
+  userDiv.textContent = message;
+  userDiv.className = 'user';
+  chatDiv.appendChild(userDiv);
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+
+  // Отправляем запрос к Gemini AI
+  const responseDiv = document.createElement('div');
+  responseDiv.textContent = '...';
+  responseDiv.className = 'ai';
+  chatDiv.appendChild(responseDiv);
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+
+  try {
+    const res = await fetch('https://api.gemini.ai/v1/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type':'application/json',
+        'Authorization':'Bearer AIzaSyBzCjiyZuTXw6IiWwyFrVobK2ShhqrAt9E'
+      },
+      body: JSON.stringify({
+        model: "gemini-1.5",       // Можно поменять на любую доступную модель
+        prompt: message,
+        max_tokens: 300
+      })
+    });
+
+    const data = await res.json();
+    responseDiv.textContent = data.choices?.[0]?.text || "Ошибка: нет ответа";
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+  } catch(e){
+    responseDiv.textContent = "Ошибка: " + e.message;
+  }
+}
+
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  const message = input.value.trim();
+  if(!message) return;
+  input.value='';
+  sendMessage(message);
+});
+</script>
+</body>
+</html>
